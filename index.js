@@ -7,8 +7,18 @@ import todoRoutes from './routes/todoRoutes.js';
 // 환경변수 로드
 dotenv.config();
 
-const PORT = 5001;
-const MONGODB_URI = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/todo';
+const PORT = process.env.PORT || 5001;
+// MongoDB URI에 데이터베이스 이름이 없으면 기본값 'todo' 추가
+const getMongoURI = () => {
+  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (!uri) return 'mongodb://127.0.0.1:27017/todo';
+  // URI에 데이터베이스 이름이 없으면 추가
+  if (uri.endsWith('/') || !uri.match(/\/[^\/]+$/)) {
+    return uri.endsWith('/') ? `${uri}todo` : `${uri}/todo`;
+  }
+  return uri;
+};
+const MONGODB_URI = getMongoURI();
 
 const app = express();
 
